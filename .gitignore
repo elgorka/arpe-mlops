@@ -221,3 +221,49 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ARPE - Security and MLOps
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Virtual environments
+venv/
+.venv/
+
+# Datasets
+data/*
+!data/.gitkeep
+
+# Model binaries
+models/*
+!models/.gitkeep
+*.pkl
+*.joblib
+
+# Generated artifacts
+artifacts/*
+!artifacts/.gitkeep
+
+# MLflow local storage
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Logs
+*.log
