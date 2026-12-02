@@ -31,3 +31,40 @@ del repositorio para implementar MLOps y GitOps.
 
 Implementar el pipeline automatizado de datos,
 entrenamiento y evaluación.
+
+
+## Iteración 02 - Pipeline de entrenamiento
+
+Fecha UTC: 2026-12-02T22:12:44.021115+00:00
+
+### Objetivo
+
+Automatizar el proceso de validación de datos,
+entrenamiento, evaluación y control de calidad.
+
+### Actividades
+
+- Recuperación del dataset histórico.
+- Implementación de controles de calidad de datos.
+- Identificación del dataset mediante SHA-256.
+- Entrenamiento reproducible de Extra Trees.
+- Comparación contra el baseline EPSS.
+- Implementación de métricas Precision@K,
+  Recall@K y Lift@K.
+- Implementación de quality gates.
+- Generación automatizada de artefactos.
+
+### Resultados de ejecución
+
+- Run ID: 20261202T220653Z-08868118
+- Estado: REJECTED
+- Código de retorno: 2
+- Tiempo total: 15.26 segundos
+- Dataset SHA-256: 7ccc8ec4d7076e95677039034cd59e9c9c9aa8a93e18d000ebf1da4ab22602de
+- Git commit: 0c0dfc7df0cce1d9419ba738c6f897568b428a67
+- Cambios sin versionar: True
+
+### Próximos pasos
+
+Implementar pruebas automatizadas de datos,
+código, modelo y servicio de inferencia.

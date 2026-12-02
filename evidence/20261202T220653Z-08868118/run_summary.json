@@ -1,0 +1,13 @@
+{
+    "run_id": "20261202T220653Z-08868118",
+    "status": "REJECTED",
+    "started_at_utc": "2026-12-02T22:06:53.216121+00:00",
+    "config_sha256": "05c6c5519ef7437f112e20693e925280275b0bd49e722cda8c8ce79fbd2e1732",
+    "git_commit": "0c0dfc7df0cce1d9419ba738c6f897568b428a67",
+    "git_dirty": true,
+    "dataset_sha256": "7ccc8ec4d7076e95677039034cd59e9c9c9aa8a93e18d000ebf1da4ab22602de",
+    "training_time_seconds": 13.126728768999783,
+    "finished_at_utc": "2026-12-02T22:07:08.480161+00:00",
+    "total_time_seconds": 15.264064402000258,
+    "exit_code": 2
+}

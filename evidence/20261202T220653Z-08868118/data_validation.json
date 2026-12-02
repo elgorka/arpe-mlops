@@ -1,0 +1,9 @@
+{
+    "status": "PASSED",
+    "rows": 398815,
+    "columns": 4,
+    "positives": 1765,
+    "positive_rate": 0.004425610872208919,
+    "duplicate_cves": 0,
+    "null_values": 0
+}

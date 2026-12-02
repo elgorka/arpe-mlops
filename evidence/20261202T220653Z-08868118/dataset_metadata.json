@@ -1,0 +1,20 @@
+{
+    "dataset_name": "arpe_dataset.csv",
+    "dataset_sha256": "7ccc8ec4d7076e95677039034cd59e9c9c9aa8a93e18d000ebf1da4ab22602de",
+    "size_bytes": 12927294,
+    "rows": 398815,
+    "columns": [
+        "cve",
+        "epss",
+        "percentile",
+        "is_kev"
+    ],
+    "positive_count": 1765,
+    "positive_rate": 0.004425610872208919,
+    "sources": [
+        "FIRST EPSS",
+        "CISA KEV"
+    ],
+    "source_snapshot_date": null,
+    "registered_at_utc": "2026-12-02T22:06:54.044337+00:00"
+}
