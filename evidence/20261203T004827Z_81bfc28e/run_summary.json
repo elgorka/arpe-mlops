@@ -1,0 +1,19 @@
+{
+    "run_id": "20261203T004827Z_81bfc28e",
+    "started_at_utc": "2026-12-03T00:48:27.239334+00:00",
+    "status": "PASSED",
+    "config_sha256": "794758de888d540b0e7c9090bc2eeb77722c0f07f31668bc06bda7a34ba6316c",
+    "git_commit": "ec759bda733da2ac4ed655ccb49957c0fde812be",
+    "git_dirty": true,
+    "dataset_sha256": "7ccc8ec4d7076e95677039034cd59e9c9c9aa8a93e18d000ebf1da4ab22602de",
+    "algorithm": "LogisticRegression",
+    "training_time_seconds": 0.4374925189986243,
+    "threshold": 0.6222322364766693,
+    "accepted_with_tolerance": true,
+    "model_sha256": "3837c1f41eae7cefe1d731acf7d620619cc8896c2373dc268e871a812abe9ce5",
+    "model_size_bytes": 1167,
+    "production_approval": false,
+    "finished_at_utc": "2026-12-03T00:48:30.121488+00:00",
+    "total_time_seconds": 2.8831117689987877,
+    "exit_code": 0
+}

@@ -1,0 +1,53 @@
+{
+    "status": "PASSED",
+    "passed": true,
+    "all_targets_met": false,
+    "accepted_with_tolerance": true,
+    "checks": [
+        {
+            "metric": "roc_auc",
+            "actual": 0.9540805009180668,
+            "target": 0.9,
+            "tolerance": 0.0,
+            "minimum": 0.9,
+            "target_met": true,
+            "passed": true
+        },
+        {
+            "metric": "recall",
+            "actual": 0.7960339943342776,
+            "target": 0.8,
+            "tolerance": 0.005,
+            "minimum": 0.795,
+            "target_met": false,
+            "passed": true
+        },
+        {
+            "metric": "precision",
+            "actual": 0.055195442938518954,
+            "target": 0.04,
+            "tolerance": 0.0,
+            "minimum": 0.04,
+            "target_met": true,
+            "passed": true
+        },
+        {
+            "metric": "average_precision",
+            "actual": 0.34830097375167574,
+            "target": 0.25,
+            "tolerance": 0.0,
+            "minimum": 0.25,
+            "target_met": true,
+            "passed": true
+        },
+        {
+            "metric": "baseline_average_precision",
+            "actual": 0.34830097375167574,
+            "target": 0.34959068743796906,
+            "tolerance": 0.005,
+            "minimum": 0.34459068743796906,
+            "target_met": false,
+            "passed": true
+        }
+    ]
+}

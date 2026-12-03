@@ -1,5 +1,7 @@
 
 import argparse
+import copy
+import hashlib
 import json
 import logging
 import subprocess
@@ -17,14 +19,15 @@ import yaml
 from src.data_validation import validate_dataset
 
 from src.data_version import (
-    generate_data_metadata,
     calculate_sha256,
+    generate_data_metadata,
     save_metadata
 )
 
 from src.train import (
     prepare_data,
-    train_model
+    train_model,
+    select_threshold
 )
 
 from src.evaluate import (
@@ -35,12 +38,14 @@ from src.evaluate import (
 from src.quality_gates import check_quality_gates
 
 
-def run_pipeline(config_file="config/config.yaml"):
+def run_pipeline(config_file):
+
+    start = time.perf_counter()
 
     run_id = (
         datetime.now(timezone.utc)
         .strftime("%Y%m%dT%H%M%SZ")
-        + "-"
+        + "_"
         + uuid.uuid4().hex[:8]
     )
 
@@ -55,8 +60,7 @@ def run_pipeline(config_file="config/config.yaml"):
         level=logging.INFO,
         format=(
             "%(asctime)s | "
-            "%(levelname)s | "
-            "%(message)s"
+            "%(levelname)s | %(message)s"
         ),
         handlers=[
             logging.StreamHandler(),
@@ -69,26 +73,28 @@ def run_pipeline(config_file="config/config.yaml"):
 
     logger = logging.getLogger("ARPE")
 
-    start = time.perf_counter()
-
     summary = {
         "run_id": run_id,
-        "status": "RUNNING",
         "started_at_utc": datetime.now(
             timezone.utc
-        ).isoformat()
+        ).isoformat(),
+        "status": "RUNNING"
     }
 
     exit_code = 1
 
     try:
 
-        logger.info("Starting ARPE pipeline")
-
         # 1. Load configuration
 
+        logger.info("Loading configuration")
+
+        config_file = Path(config_file)
+
         config = yaml.safe_load(
-            Path(config_file).read_text()
+            config_file.read_text(
+                encoding="utf-8"
+            )
         )
 
         summary["config_sha256"] = (
@@ -114,19 +120,15 @@ def run_pipeline(config_file="config/config.yaml"):
             run_path / "configuration.json"
         )
 
-        # 2. Load data
+        # 2. Load and validate data
 
         logger.info("Loading dataset")
 
-        dataset_path = Path(
+        data_path = Path(
             config["data"]["path"]
         )
 
-        df = pd.read_csv(dataset_path)
-
-        # 3. Validate data
-
-        logger.info("Validating dataset")
+        df = pd.read_csv(data_path)
 
         validation = validate_dataset(
             df,
@@ -138,17 +140,15 @@ def run_pipeline(config_file="config/config.yaml"):
             run_path / "data_validation.json"
         )
 
-        # 4. Generate data metadata
-
         metadata = generate_data_metadata(
-            dataset_path,
+            data_path,
             df
         )
 
         manifest = json.loads(
             Path(
                 "config/dataset_manifest.json"
-            ).read_text()
+            ).read_text(encoding="utf-8")
         )
 
         if (
@@ -156,44 +156,114 @@ def run_pipeline(config_file="config/config.yaml"):
             != manifest["dataset_sha256"]
         ):
             raise ValueError(
-                "Dataset hash does not match manifest"
+                "Dataset SHA-256 mismatch"
             )
+
+        summary["dataset_sha256"] = (
+            metadata["dataset_sha256"]
+        )
 
         save_metadata(
             metadata,
             run_path / "dataset_metadata.json"
         )
 
-        summary["dataset_sha256"] = (
-            metadata["dataset_sha256"]
-        )
+        # 3. Prepare data
 
-        # 5. Prepare training and test data
-
-        logger.info("Preparing training data")
+        logger.info("Preparing dataset splits")
 
         (
             X_train,
+            X_val,
             X_test,
             y_train,
+            y_val,
             y_test
         ) = prepare_data(df, config)
 
-        # 6. Train model
+        split_report = {}
+
+        for name, X, y in [
+            ("training", X_train, y_train),
+            ("validation", X_val, y_val),
+            ("testing", X_test, y_test)
+        ]:
+
+            split_report[name] = {
+                "rows": len(X),
+                "positives": int(y.sum()),
+                "positive_rate": float(y.mean())
+            }
+
+        save_metadata(
+            split_report,
+            run_path / "dataset_splits.json"
+        )
+
+        # 4. Train model
 
         logger.info("Training model")
 
-        model, training_time = train_model(
+        model, training_seconds = train_model(
             X_train,
             y_train,
             config
         )
 
-        summary["training_time_seconds"] = (
-            training_time
+        summary["algorithm"] = (
+            type(model).__name__
         )
 
-        # 7. Evaluate model
+        summary["training_time_seconds"] = (
+            training_seconds
+        )
+
+        # 5. Optimize threshold
+
+        logger.info("Selecting threshold")
+
+        threshold_report = select_threshold(
+            model,
+            X_val,
+            y_val,
+            config
+        )
+
+        save_metadata(
+            threshold_report,
+            run_path / "threshold_report.json"
+        )
+
+        if threshold_report["threshold"] is None:
+
+            summary["status"] = "REJECTED"
+
+            summary["reason"] = (
+                "No valid classification threshold"
+            )
+
+            exit_code = 2
+
+            logger.warning(summary["reason"])
+
+            return exit_code
+
+        effective_config = copy.deepcopy(config)
+
+        effective_config["model"]["threshold"] = (
+            threshold_report["threshold"]
+        )
+
+        summary["threshold"] = (
+            threshold_report["threshold"]
+        )
+
+        save_metadata(
+            effective_config,
+            run_path / "effective_configuration.json"
+        )
+
+        # 6. Evaluate model
 
         logger.info("Evaluating model")
 
@@ -201,13 +271,13 @@ def run_pipeline(config_file="config/config.yaml"):
             model,
             X_test,
             y_test,
-            config
+            effective_config
         )
 
         baseline = evaluate_baseline(
             X_test,
             y_test,
-            config
+            effective_config
         )
 
         save_metadata(
@@ -220,77 +290,90 @@ def run_pipeline(config_file="config/config.yaml"):
             run_path / "baseline_metrics.json"
         )
 
-        # 8. Check quality gates
+        # 7. Quality gates
 
-        logger.info("Checking quality gates")
+        logger.info("Executing quality gates")
 
-        quality = check_quality_gates(
+        quality_report = check_quality_gates(
             metrics,
             baseline,
-            config
+            effective_config
         )
 
         save_metadata(
-            quality,
+            quality_report,
             run_path / "quality_report.json"
         )
 
-        if not quality["passed"]:
+        summary["accepted_with_tolerance"] = (
+            quality_report[
+                "accepted_with_tolerance"
+            ]
+        )
+
+        if not quality_report["passed"]:
 
             summary["status"] = "REJECTED"
 
-            logger.error(
-                "Model rejected by quality gates"
+            summary["reason"] = (
+                "Quality gates failed"
             )
-
-            for check in quality["checks"]:
-
-                if not check["passed"]:
-
-                    logger.error(
-                        "Failed gate: %s",
-                        check["metric"]
-                    )
 
             exit_code = 2
 
-        else:
+            logger.warning(summary["reason"])
 
-            # 9. Save approved candidate
+            return exit_code
 
-            logger.info(
-                "Saving approved model candidate"
-            )
+        # 8. Save approved academic model
 
-            model_path = (
-                run_path / "model.joblib"
-            )
+        logger.info("Saving accepted model")
 
-            joblib.dump(
-                model,
-                model_path
-            )
+        model_path = run_path / "model.joblib"
 
-            summary["model_sha256"] = (
-                calculate_sha256(model_path)
-            )
+        joblib.dump(
+            model,
+            model_path
+        )
 
-            summary["model_size_bytes"] = (
-                model_path.stat().st_size
-            )
+        summary["model_sha256"] = (
+            calculate_sha256(model_path)
+        )
 
-            summary["status"] = "PASSED"
+        summary["model_size_bytes"] = (
+            model_path.stat().st_size
+        )
 
-            exit_code = 0
+        inference_metadata = {
+            "run_id": run_id,
+            "algorithm": type(model).__name__,
+            "features": config["data"]["features"],
+            "threshold": summary["threshold"],
+            "model_sha256": summary["model_sha256"],
+            "dataset_sha256": summary["dataset_sha256"],
+            "git_commit": summary["git_commit"],
+            "governance": config["governance"]
+        }
+
+        save_metadata(
+            inference_metadata,
+            run_path / "inference_metadata.json"
+        )
+
+        summary["status"] = "PASSED"
+
+        summary["production_approval"] = (
+            config["governance"]["production_approval"]
+        )
+
+        exit_code = 0
 
     except Exception as error:
 
+        logger.exception("Pipeline execution failed")
+
         summary["status"] = "ERROR"
         summary["error"] = str(error)
-
-        logger.exception(
-            "Pipeline execution failed"
-        )
 
         exit_code = 1
 
@@ -312,7 +395,7 @@ def run_pipeline(config_file="config/config.yaml"):
         )
 
         logger.info(
-            "Final status: %s",
+            "Pipeline status: %s",
             summary["status"]
         )
 
@@ -343,3 +426,4 @@ if __name__ == "__main__":
     sys.exit(
         run_pipeline(args.config)
     )
+    

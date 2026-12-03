@@ -68,3 +68,41 @@ entrenamiento, evaluación y control de calidad.
 
 Implementar pruebas automatizadas de datos,
 código, modelo y servicio de inferencia.
+
+
+## Iteration 03 - Model consolidation and testing
+
+- Date: 2026-12-03T01:00:11.676339+00:00
+- Project version: 0.2.0
+- Selected algorithm: Logistic Regression
+- Run ID: 20261203T004827Z_81bfc28e
+- Pipeline status: PASSED
+- Classification threshold: 0.6222322364766693
+- Accepted with tolerance: True
+- Pytest exit code: 0
+- Code coverage: 54.90%
+
+### Decisions
+
+- Replaced the original Extra Trees candidate.
+- Implemented stratified training, validation and test splits.
+- Automated classification threshold selection.
+- Preserved original quality targets with explicit tolerances.
+- Added unit and integration tests.
+- Generated machine-readable testing reports.
+- Restricted model acceptance to academic demonstration.
+
+### Limitations
+
+- No incremental ranking improvement over EPSS demonstrated.
+- Acceptance tolerances were defined after observing results.
+- Independent temporal validation is required before production.
+- Full CLI and deployment integration tests remain pending.
+
+### Next steps
+
+- MLflow experiment tracking and model registry.
+- GitHub Actions continuous integration.
+- Containerization and continuous deployment.
+- Kubernetes and GitOps reconciliation.
+

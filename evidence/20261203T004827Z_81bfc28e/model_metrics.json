@@ -1,0 +1,38 @@
+{
+    "threshold": 0.6222322364766693,
+    "accuracy": 0.9387936762659378,
+    "precision": 0.055195442938518954,
+    "recall": 0.7960339943342776,
+    "f1": 0.1032329169728141,
+    "roc_auc": 0.9540805009180668,
+    "average_precision": 0.34830097375167574,
+    "confusion_matrix": {
+        "tn": 74600,
+        "fp": 4810,
+        "fn": 72,
+        "tp": 281
+    },
+    "ranking": {
+        "100": {
+            "k": 100,
+            "positives_found": 71,
+            "precision_at_k": 0.71,
+            "recall_at_k": 0.20113314447592068,
+            "lift_at_k": 160.4298300283286
+        },
+        "500": {
+            "k": 500,
+            "positives_found": 154,
+            "precision_at_k": 0.308,
+            "recall_at_k": 0.43626062322946174,
+            "lift_at_k": 69.59491218130312
+        },
+        "1000": {
+            "k": 1000,
+            "positives_found": 186,
+            "precision_at_k": 0.186,
+            "recall_at_k": 0.5269121813031161,
+            "lift_at_k": 42.02809631728046
+        }
+    }
+}

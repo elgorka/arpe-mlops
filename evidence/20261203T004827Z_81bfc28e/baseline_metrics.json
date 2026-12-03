@@ -1,0 +1,27 @@
+{
+    "roc_auc": 0.9540805365919264,
+    "average_precision": 0.34959068743796906,
+    "ranking": {
+        "100": {
+            "k": 100,
+            "positives_found": 71,
+            "precision_at_k": 0.71,
+            "recall_at_k": 0.20113314447592068,
+            "lift_at_k": 160.4298300283286
+        },
+        "500": {
+            "k": 500,
+            "positives_found": 154,
+            "precision_at_k": 0.308,
+            "recall_at_k": 0.43626062322946174,
+            "lift_at_k": 69.59491218130312
+        },
+        "1000": {
+            "k": 1000,
+            "positives_found": 186,
+            "precision_at_k": 0.186,
+            "recall_at_k": 0.5269121813031161,
+            "lift_at_k": 42.02809631728046
+        }
+    }
+}

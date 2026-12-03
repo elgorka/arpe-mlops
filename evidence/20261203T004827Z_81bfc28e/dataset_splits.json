@@ -1,0 +1,17 @@
+{
+    "training": {
+        "rows": 239289,
+        "positives": 1059,
+        "positive_rate": 0.004425610872208919
+    },
+    "validation": {
+        "rows": 79763,
+        "positives": 353,
+        "positive_rate": 0.004425610872208919
+    },
+    "testing": {
+        "rows": 79763,
+        "positives": 353,
+        "positive_rate": 0.004425610872208919
+    }
+}

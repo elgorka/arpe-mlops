@@ -1,0 +1,18 @@
+{
+    "run_id": "20261203T004827Z_81bfc28e",
+    "algorithm": "LogisticRegression",
+    "features": [
+        "epss",
+        "percentile"
+    ],
+    "threshold": 0.6222322364766693,
+    "model_sha256": "3837c1f41eae7cefe1d731acf7d620619cc8896c2373dc268e871a812abe9ce5",
+    "dataset_sha256": "7ccc8ec4d7076e95677039034cd59e9c9c9aa8a93e18d000ebf1da4ab22602de",
+    "git_commit": "ec759bda733da2ac4ed655ccb49957c0fde812be",
+    "governance": {
+        "deployment_scope": "academic_demonstration",
+        "production_approval": false,
+        "independent_validation_required": true,
+        "incremental_value_over_baseline_demonstrated": false
+    }
+}
